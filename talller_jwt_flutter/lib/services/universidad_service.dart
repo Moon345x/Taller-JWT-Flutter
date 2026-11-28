@@ -24,19 +24,18 @@ class UniversidadService {
 		}
 	}
 
-	Stream<List<Universidad>> getUniversidades() {
-		return _universidadesCollection
-				.orderBy('nombre')
-				.snapshots()
-				.map(
-					(snapshot) => snapshot.docs
-							.map((doc) => Universidad.fromFirestore(doc))
-							.toList(),
-				)
-				.catchError((error) {
-					print('❌ Error en stream de universidades: $error');
-					return <Universidad>[];
-				});
+	Stream<List<Universidad>> getUniversidades() async* {
+		try {
+			await for (final snapshot
+					in _universidadesCollection.orderBy('nombre').snapshots()) {
+				yield snapshot.docs
+						.map((doc) => Universidad.fromFirestore(doc))
+						.toList();
+			}
+		} catch (error) {
+			print('❌ Error en stream de universidades: $error');
+			yield <Universidad>[];
+		}
 	}
 
 	Future<Universidad?> getUniversidadById(String id) async {
